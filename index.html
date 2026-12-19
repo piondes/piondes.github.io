@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PiOndes — plateforme audio multi-sources sur Raspberry Pi</title>
+  <meta name="description" content="PiOndes transforme un Raspberry Pi en plateforme audio pilotée depuis le navigateur : radio DAB+, Spotify Connect, enceinte Bluetooth, radio internet et multiroom Snapcast.">
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-soft: #0f172a;
+      --card: #0d1526;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-soft: #94a3b8;
+      --text-faint: #64748b;
+      --accent: #10b981;
+      --accent-strong: #34d399;
+      --accent-glow: rgba(16, 185, 129, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent-strong); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* --- Bascule de langue --- */
+    .lang-en .fr { display: none; }
+    html:not(.lang-en) .en { display: none; }
+    html.lang-en .fr { display: none; }
+
+    /* --- En-tête --- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+
+    .brand svg { flex-shrink: 0; }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-switch button {
+      padding: 5px 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-switch button.active {
+      background: var(--accent);
+      color: #052e21;
+      font-weight: 600;
+    }
+
+    /* --- Hero --- */
+    .hero {
+      position: relative;
+      padding: 88px 0 72px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(600px 280px at 50% -60px, var(--accent-glow), transparent 70%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.6), transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero > * { position: relative; }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .hero h1 span { color: var(--accent-strong); }
+
+    .hero .tagline {
+      max-width: 640px;
+      margin: 18px auto 0;
+      font-size: 1.1rem;
+      color: var(--text-soft);
+    }
+
+    .hero .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      background: var(--bg-soft);
+    }
+
+    .badge b { color: var(--accent-strong); font-weight: 600; }
+
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+
+    .btn-primary { background: var(--accent); color: #052e21; }
+    .btn-primary:hover { background: var(--accent-strong); }
+
+    .btn-ghost { border: 1px solid var(--border-strong); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+    /* --- Sections --- */
+    section { padding: 64px 0; }
+
+    section h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    section .intro {
+      color: var(--text-soft);
+      max-width: 640px;
+      margin-bottom: 32px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    .card h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .card p { font-size: 0.9rem; color: var(--text-soft); }
+
+    .card svg { color: var(--accent-strong); flex-shrink: 0; }
+
+    /* --- Architecture --- */
+    .arch {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .arch-block {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .arch-block h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 12px;
+    }
+
+    .arch-block ul { list-style: none; }
+
+    .arch-block li {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .arch-block li:last-child { border-bottom: none; }
+
+    .arch-block li b { color: var(--text); font-weight: 600; }
+
+    /* --- Installation --- */
+    .steps { display: grid; gap: 14px; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #052e21;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .step h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .step p { font-size: 0.9rem; color: var(--text-soft); margin-bottom: 10px; }
+
+    pre {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #a5f3c4;
+    }
+
+    .note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: var(--bg-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+    /* --- Pied de page --- */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      margin-top: 32px;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--text-faint);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container navbar">
+    <a class="brand" href="#">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 12v.01"/>
+        <path d="M8.5 8.5a5 5 0 0 0 0 7"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        <path d="M5 5a10 10 0 0 0 0 14"/>
+        <path d="M19 5a10 10 0 0 1 0 14"/>
+      </svg>
+      PiOndes
+    </a>
+    <nav class="lang-switch" aria-label="Language / Langue">
+      <button type="button" data-lang-btn="fr" data-lang="fr">FR</button>
+      <button type="button" data-lang-btn="en" data-lang="en">EN</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ==================== HERO ==================== -->
+  <section class="hero">
+    <div class="container">
+      <h1 class="fr">La radio du futur,<br>sur un <span>Raspberry&nbsp;Pi</span></h1>
+      <h1 class="en">The radio of the future,<br>on a <span>Raspberry&nbsp;Pi</span></h1>
+
+      <p class="tagline fr">
+        PiOndes transforme un Raspberry Pi en plateforme audio complète pilotée depuis le
+        navigateur&nbsp;: radio DAB+, Spotify Connect, enceinte Bluetooth, radio internet et
+        multiroom — tous les réglages, une seule interface web.
+      </p>
+      <p class="tagline en">
+        PiOndes turns a Raspberry Pi into a complete audio platform driven from the browser:
+        DAB+ radio, Spotify Connect, Bluetooth speaker, internet radio and multiroom —
+        every setting, one web interface.
+      </p>
+
+      <div class="badges">
+        <span class="badge fr"><b>Rust</b> + axum</span>
+        <span class="badge en"><b>Rust</b> + axum</span>
+        <span class="badge"><b>Vue 3</b> + TypeScript</span>
+        <span class="badge fr">Raspberry Pi OS <b>Trixie</b></span>
+        <span class="badge en">Raspberry Pi OS <b>Trixie</b></span>
+        <span class="badge fr">Interface <b>FR / EN</b></span>
+        <span class="badge en"><b>French / English</b> interface</span>
+      </div>
+
+      <div class="cta">
+        <a class="btn btn-primary fr" href="https://github.com/piondes/piondes-app">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.71c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9l-.01 2.82c0 .27.18.6.69.49A10.25 10.25 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+          Code source
+        </a>
+        <a class="btn btn-primary en" href="https://github.com/piondes/piondes-app">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49l-.01-1.71c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.85.09-.66.35-1.12.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.28 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9l-.01 2.82c0 .27.18.6.69.49A10.25 10.25 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+          Source code
+        </a>
+        <a class="btn btn-ghost fr" href="https://github.com/piondes/piondes-app/blob/main/INSTALL.md">Guide d'installation</a>
+        <a class="btn btn-ghost en" href="https://github.com/piondes/piondes-app/blob/main/INSTALL.md">Installation guide</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FONCTIONNALITÉS ==================== -->
+  <section id="features">
+    <div class="container">
+      <h2 class="fr">Une seule interface, toutes vos sources audio</h2>
+      <h2 class="en">One interface, all your audio sources</h2>
+      <p class="intro fr">
+        Une seule source « logique » joue à la fois — c'est le serveur qui l'applique&nbsp;:
+        lancer Spotify coupe les radios, un streaming Bluetooth prend la main, et tout revient
+        à l'identique après un redémarrage.
+      </p>
+      <p class="intro en">
+        One logical source plays at a time — enforced by the server: starting Spotify stops
+        the radios, a Bluetooth stream takes over, and everything is restored identically
+        after a reboot.
+      </p>
+
+      <div class="features">
+        <div class="card">
+          <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19.1"/></svg>
+            <span class="fr">Radio DAB+</span>
+            <span class="en">DAB+ radio</span>
+          </h3>
+          <p class="fr">
+            Réception via un dongle RTL-SDR et welle-cli. Scan complet de la bande III,
+            stations mémorisées, favoris persistés, et un affichage dynamique (DLS, SNR).
+            Le canal technique n'apparaît jamais&nbsp;: changer de station est transparent.
+          </p>
+          <p class="en">
+            Reception through an RTL-SDR dongle and welle-cli. Full band III scan,
+            remembered stations, persistent favorites, live metadata (DLS, SNR).
+            The technical channel never shows: switching stations is seamless.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12v-1"/><path d="M16 12v-1"/><path d="M11 16c1 1 2.5 1 3.5 0"/></svg>
+            <span class="fr">Spotify Connect</span>
+            <span class="en">Spotify Connect</span>
+          </h3>
+          <p class="fr">
+            Via Soloist, le client headless officiel. Démarre avec le serveur, visible dans
+            l'app Spotify, pilotable depuis l'interface (lecture, piste, volume, aléatoire,
+            répétition). Compte Premium requis.
+          </p>
+          <p class="en">
+            Powered by Soloist, the official headless client. Starts with the server,
+            visible in the Spotify app, controllable from the web interface (playback,
+            tracks, volume, shuffle, repeat). Premium account required.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10"/><path d="m17 7-10 10"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m8.5 8.5-3-3"/><path d="m15.5 15.5 3 3"/><path d="m18.5 8.5-3-3"/><path d="m5.5 15.5 3 3"/></svg>
+            <span class="fr">Enceinte Bluetooth</span>
+            <span class="en">Bluetooth speaker</span>
+          </h3>
+          <p class="fr">
+            Le Pi se comporte comme une enceinte A2DP&nbsp;: les téléphones s'y connectent et
+            streament leur musique, avec codecs haute qualité négociés par PipeWire. Nom,
+            visibilité et appairage se règlent depuis l'interface.
+          </p>
+          <p class="en">
+            The Pi behaves as an A2DP speaker: phones connect and stream their music,
+            with high-quality codecs negotiated by PipeWire. Name, visibility and pairing
+            are configured from the interface.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49"/><path d="M7.76 16.24a6 6 0 0 1 0-8.49"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
+            <span class="fr">Radio internet</span>
+            <span class="en">Internet radio</span>
+          </h3>
+          <p class="fr">
+            Import de playlists VLC (XSPF) ou M3U depuis une URL ou par téléversement,
+            favoris persistés, lecture par mpv. Des milliers de flux à portée de clic.
+          </p>
+          <p class="en">
+            Import VLC playlists (XSPF) or M3U from a URL or by upload, persistent
+            favorites, playback through mpv. Thousands of streams, one click away.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4"/><path d="M7 6v12"/><path d="M11 4v16"/><path d="M15 8v8"/><path d="M19 5v14"/><path d="M23 8v8"/></svg>
+            <span class="fr">Multiroom Snapcast</span>
+            <span class="en">Snapcast multiroom</span>
+          </h3>
+          <p class="fr">
+            Trois modes pilotables depuis l'interface&nbsp;: rejoindre un snapserver existant,
+            partager les sources du Pi dans toutes les pièces, ou faire tourner le snapserver
+            local du Pi. Aucun démarrage automatique&nbsp;: vous décidez.
+          </p>
+          <p class="en">
+            Three modes driven from the interface: join an existing snapserver, share the
+            Pi's sources to every room, or run the Pi's own local snapserver. Nothing
+            starts on its own: you decide.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M5 7h14"/><path d="M6 7l-2 13h16L18 7"/><path d="M10 12h4"/></svg>
+            <span class="fr">Réglages complets</span>
+            <span class="en">Full settings</span>
+          </h3>
+          <p class="fr">
+            Chemins des outils, overlay du DAC I2S (config.txt) avec sudo sécurisé, volume
+            global PipeWire, état réel de chaque outil affiché en direct. Tout est persisté
+            côté serveur&nbsp;: le Pi reprend son état après redémarrage.
+          </p>
+          <p class="en">
+            Tool paths, I2S DAC overlay (config.txt) through hardened sudo, global PipeWire
+            volume, live availability of each tool. Everything is persisted server-side:
+            the Pi resumes its state after a reboot.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ARCHITECTURE ==================== -->
+  <section id="architecture">
+    <div class="container">
+      <h2 class="fr">Sous le capot</h2>
+      <h2 class="en">Under the hood</h2>
+      <p class="intro fr">
+        Un binaire Rust unique sert l'API REST + WebSocket, orchestre les sources et délivre
+        le front Vue 3 embarqué. Toute la pile audio passe par PipeWire.
+      </p>
+      <p class="intro en">
+        A single Rust binary serves the REST API + WebSocket, orchestrates the sources and
+        ships the embedded Vue 3 front. The whole audio stack runs through PipeWire.
+      </p>
+
+      <div class="arch">
+        <div class="arch-block">
+          <h3 class="fr">Backend</h3>
+          <h3 class="en">Backend</h3>
+          <ul>
+            <li><b>Rust</b> · axum · tokio</li>
+            <li class="fr">API REST + WebSocket temps réel</li>
+            <li class="en">REST API + realtime WebSocket</li>
+            <li class="fr">Configuration TOML persistée, sauvegarde atomique</li>
+            <li class="en">Persisted TOML config, atomic saves</li>
+            <li class="fr">Nettoyage des processus orphelins au démarrage</li>
+            <li class="en">Stale process cleanup at startup</li>
+          </ul>
+        </div>
+        <div class="arch-block">
+          <h3 class="fr">Frontend</h3>
+          <h3 class="en">Frontend</h3>
+          <ul>
+            <li><b>Vue 3</b> · TypeScript · Tailwind CSS</li>
+            <li class="fr">Interface bilingue FR / EN, choix mémorisé</li>
+            <li class="en">Bilingual FR / EN interface, remembered choice</li>
+            <li class="fr">Embarqué dans le binaire (rust-embed)</li>
+            <li class="en">Embedded in the binary (rust-embed)</li>
+            <li class="fr">Aucune dépendance à installer côté client</li>
+            <li class="en">No client-side dependency to install</li>
+          </ul>
+        </div>
+        <div class="arch-block">
+          <h3 class="fr">Audio</h3>
+          <h3 class="en">Audio</h3>
+          <ul>
+            <li><b>PipeWire</b> + WirePlumber</li>
+            <li class="fr">DAC I2S (HiFiBerry, IQaudio, Allo…)</li>
+            <li class="en">I2S DAC (HiFiBerry, IQaudio, Allo…)</li>
+            <li class="fr">Volume global et routage pactl/pw-cli</li>
+            <li class="en">Global volume and pactl/pw-cli routing</li>
+            <li class="fr">Mixage des sources par PipeWire</li>
+            <li class="en">Source mixing by PipeWire</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INSTALLATION ==================== -->
+  <section id="install">
+    <div class="container">
+      <h2 class="fr">Démarrage rapide</h2>
+      <h2 class="en">Quick start</h2>
+      <p class="intro fr">
+        Raspberry Pi 4 ou 5, Raspberry Pi OS Trixie 64 bits. Le guide complet (DAC, Soloist,
+        welle-cli, Snapcast, dépannage) est dans le dépôt.
+      </p>
+      <p class="intro en">
+        Raspberry Pi 4 or 5, Raspberry Pi OS Trixie 64-bit. The complete guide (DAC,
+        Soloist, welle-cli, Snapcast, troubleshooting) lives in the repository.
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div class="step-number">1</div>
+          <div>
+            <h3 class="fr">Récupérer le projet</h3>
+            <h3 class="en">Get the project</h3>
+            <p class="fr">Sur le Pi, clonez le dépôt&nbsp;:</p>
+            <p class="en">On the Pi, clone the repository:</p>
+            <pre>git clone https://github.com/piondes/piondes-app.git
+cd piondes-app</pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-number">2</div>
+          <div>
+            <h3 class="fr">Lancer l'installation</h3>
+            <h3 class="en">Run the installer</h3>
+            <p class="fr">
+              Le script installe les paquets (PipeWire, BlueZ, snapclient), la règle udev
+              pour le RTL-SDR, compile et pose le service systemd utilisateur&nbsp;:
+            </p>
+            <p class="en">
+              The script installs the packages (PipeWire, BlueZ, snapclient), the RTL-SDR
+              udev rule, builds everything and sets up the user systemd service:
+            </p>
+            <pre>install/install.sh
+systemctl --user daemon-reload &amp;&amp; systemctl --user enable --now piondes</pre>
+          </div>
+        </div>
+
+        <div class="step">
+          <div class="step-number">3</div>
+          <div>
+            <h3 class="fr">Ouvrir l'interface</h3>
+            <h3 class="en">Open the interface</h3>
+            <p class="fr">
+              Depuis n'importe quel appareil du réseau&nbsp;— le réglage du DAC (config.txt)
+              se fait directement depuis la page Réglages.
+            </p>
+            <p class="en">
+              From any device on the network — the DAC (config.txt) setup is done right
+              from the Settings page.
+            </p>
+            <pre>http://&lt;ip-du-pi&gt;:8080/</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="note fr">
+        Matériel optionnel selon les usages&nbsp;: dongle RTL-SDR pour la DAB+, DAC I2S en
+        HAT pour une sortie de qualité, compte Spotify Premium pour Spotify Connect.
+      </div>
+      <div class="note en">
+        Optional hardware depending on use: RTL-SDR dongle for DAB+, I2S HAT DAC for a
+        quality output, Spotify Premium account for Spotify Connect.
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container footer">
+    <span class="fr">PiOndes — plateforme audio libre pour Raspberry Pi</span>
+    <span class="en">PiOndes — open audio platform for the Raspberry Pi</span>
+    <span>
+      <a href="https://github.com/piondes/piondes-app">github.com/piondes/piondes-app</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var KEY = "piondes.locale";
+
+    function apply(lang) {
+      document.documentElement.classList.toggle("lang-en", lang === "en");
+      document.documentElement.lang = lang;
+      var buttons = document.querySelectorAll("[data-lang-btn]");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].classList.toggle("active", buttons[i].getAttribute("data-lang-btn") === lang);
+      }
+      try { localStorage.setItem(KEY, lang); } catch (e) { /* stockage indisponible */ }
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) { /* stockage indisponible */ }
+    var initial = saved === "fr" || saved === "en"
+      ? saved
+      : (navigator.language && navigator.language.toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
+    apply(initial);
+
+    var buttons = document.querySelectorAll("[data-lang-btn]");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", function (event) {
+        apply(event.currentTarget.getAttribute("data-lang-btn"));
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>
