@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PiOndes — plateforme audio multi-sources sur Raspberry Pi</title>
-  <meta name="description" content="PiOndes transforme un Raspberry Pi en plateforme audio pilotée depuis le navigateur : radio DAB+, Spotify Connect, enceinte Bluetooth, radio internet et multiroom Snapcast.">
+  <meta name="description" content="PiOndes transforme un Raspberry Pi en plateforme audio pilotée depuis le navigateur : radio DAB+, Spotify Connect, enceinte Bluetooth, radio internet et multiroom Snapcast — contrôlable aussi depuis l'app UNDOK.">
   <style>
     :root {
       --bg: #020617;
@@ -372,6 +372,8 @@
         <span class="badge"><b>Vue 3</b> + TypeScript</span>
         <span class="badge fr">Raspberry Pi OS <b>Trixie</b></span>
         <span class="badge en">Raspberry Pi OS <b>Trixie</b></span>
+        <span class="badge fr">Compatible app <b>UNDOK</b></span>
+        <span class="badge en"><b>UNDOK</b> app compatible</span>
         <span class="badge fr">Interface <b>FR / EN</b></span>
         <span class="badge en"><b>French / English</b> interface</span>
       </div>
@@ -498,6 +500,26 @@
 
         <div class="card">
           <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+            <span class="fr">Contrôle UNDOK</span>
+            <span class="en">UNDOK control</span>
+          </h3>
+          <p class="fr">
+            Le Pi apparaît comme une SmartRadio dans l'app Android UNDOK (protocole
+            Frontier Silicon)&nbsp;: découverte automatique sur le réseau, volume,
+            changement de mode, veille, et bouton Parcourir — favoris et stations en
+            DAB+ comme en radio internet. Aucune application dédiée à installer.
+          </p>
+          <p class="en">
+            The Pi shows up as a SmartRadio in the UNDOK Android app (Frontier
+            Silicon protocol): automatic network discovery, volume, mode switching,
+            standby, and a Browse button — favorites and stations for DAB+ and
+            internet radio alike. No dedicated app to install.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M5 7h14"/><path d="M6 7l-2 13h16L18 7"/><path d="M10 12h4"/></svg>
             <span class="fr">Réglages complets</span>
             <span class="en">Full settings</span>
@@ -541,6 +563,8 @@
             <li class="en">REST API + realtime WebSocket</li>
             <li class="fr">Configuration TOML persistée, sauvegarde atomique</li>
             <li class="en">Persisted TOML config, atomic saves</li>
+            <li class="fr">Serveur FSAPI embarqué (UNDOK), port 80 sans privilège</li>
+            <li class="en">Embedded FSAPI server (UNDOK), unprivileged port 80</li>
             <li class="fr">Nettoyage des processus orphelins au démarrage</li>
             <li class="en">Stale process cleanup at startup</li>
           </ul>
