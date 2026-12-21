@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PiOndes — plateforme audio multi-sources sur Raspberry Pi</title>
-  <meta name="description" content="PiOndes transforme un Raspberry Pi en plateforme audio pilotée depuis le navigateur : radio DAB+, Spotify Connect, enceinte Bluetooth, radio internet et multiroom Snapcast — contrôlable aussi depuis l'app UNDOK.">
+  <meta name="description" content="PiOndes transforme chaque Raspberry Pi en media center audio : radio DAB+ et internet, Spotify Connect, enceinte Bluetooth, multiroom — pilotable depuis le navigateur, l'app UNDOK ou un agent IA.">
   <style>
     :root {
       --bg: #020617;
@@ -352,18 +352,18 @@
   <!-- ==================== HERO ==================== -->
   <section class="hero">
     <div class="container">
-      <h1 class="fr">La radio du futur,<br>sur un <span>Raspberry&nbsp;Pi</span></h1>
-      <h1 class="en">The radio of the future,<br>on a <span>Raspberry&nbsp;Pi</span></h1>
+      <h1 class="fr">Toute la maison en musique,<br>un <span>Raspberry&nbsp;Pi</span> à la fois</h1>
+      <h1 class="en">Your whole home in music,<br>one <span>Raspberry&nbsp;Pi</span> at a time</h1>
 
       <p class="tagline fr">
-        PiOndes transforme un Raspberry Pi en plateforme audio complète pilotée depuis le
-        navigateur&nbsp;: radio DAB+, Spotify Connect, enceinte Bluetooth, radio internet et
-        multiroom — tous les réglages, une seule interface web.
+        PiOndes transforme chaque Raspberry Pi en media center audio&nbsp;: radio DAB+ et
+        internet, Spotify Connect, enceinte Bluetooth, multiroom — piloté depuis le
+        navigateur, l'app UNDOK&nbsp;… ou un agent IA.
       </p>
       <p class="tagline en">
-        PiOndes turns a Raspberry Pi into a complete audio platform driven from the browser:
-        DAB+ radio, Spotify Connect, Bluetooth speaker, internet radio and multiroom —
-        every setting, one web interface.
+        PiOndes turns every Raspberry Pi into an audio media center: DAB+ and internet
+        radio, Spotify Connect, Bluetooth speaker, multiroom — driven from the browser,
+        the UNDOK app… or an AI agent.
       </p>
 
       <div class="badges">
@@ -374,6 +374,8 @@
         <span class="badge en">Raspberry Pi OS <b>Trixie</b></span>
         <span class="badge fr">Compatible app <b>UNDOK</b></span>
         <span class="badge en"><b>UNDOK</b> app compatible</span>
+        <span class="badge fr">Serveur <b>MCP</b> (agent IA)</span>
+        <span class="badge en"><b>MCP</b> server (AI agent)</span>
         <span class="badge fr">Interface <b>FR / EN</b></span>
         <span class="badge en"><b>French / English</b> interface</span>
       </div>
@@ -520,6 +522,27 @@
 
         <div class="card">
           <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M2 12h2"/><path d="M20 12h2"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/></svg>
+            <span class="fr">Pilotage par agent IA</span>
+            <span class="en">AI agent control</span>
+          </h3>
+          <p class="fr">
+            piondes embarque un serveur MCP&nbsp;: un assistant IA (Claude, etc.) lit la
+            musique en cours, règle le volume, change de radio ou de source et pilote le
+            multiroom. Désactivé par défaut, activé depuis Réglages ; le lieu de chaque Pi
+            dans la maison permet à l'agent de cibler la bonne pièce — « augmente le volume
+            dans la cuisine ».
+          </p>
+          <p class="en">
+            piondes ships an MCP server: an AI assistant (Claude, etc.) reads what's
+            playing, sets the volume, switches radios or sources and drives the multiroom.
+            Disabled by default, enabled from Settings; each Pi's location in the house
+            lets the agent target the right room — "turn up the volume in the kitchen".
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M5 7h14"/><path d="M6 7l-2 13h16L18 7"/><path d="M10 12h4"/></svg>
             <span class="fr">Réglages complets</span>
             <span class="en">Full settings</span>
@@ -565,6 +588,8 @@
             <li class="en">Persisted TOML config, atomic saves</li>
             <li class="fr">Serveur FSAPI embarqué (UNDOK), port 80 sans privilège</li>
             <li class="en">Embedded FSAPI server (UNDOK), unprivileged port 80</li>
+            <li class="fr">Serveur MCP embarqué (agents IA), opt-in dans Réglages</li>
+            <li class="en">Embedded MCP server (AI agents), opt-in in Settings</li>
             <li class="fr">Nettoyage des processus orphelins au démarrage</li>
             <li class="en">Stale process cleanup at startup</li>
           </ul>
