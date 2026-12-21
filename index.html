@@ -308,6 +308,56 @@
       color: var(--text-soft);
     }
 
+    /* --- Comparatif --- */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+    }
+
+    .comparison {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .comparison th,
+    .comparison td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-soft);
+      vertical-align: top;
+    }
+
+    .comparison thead th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      background: var(--bg-soft);
+    }
+
+    .comparison tbody tr:last-child td { border-bottom: none; }
+
+    /* Colonne PiOndes mise en avant. */
+    .comparison th:first-child,
+    .comparison td:first-child {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .comparison td:nth-child(2),
+    .comparison th:nth-child(2) {
+      background: var(--accent-glow);
+      color: var(--text);
+    }
+
+    .comparison .yes { color: var(--accent-strong); font-weight: 600; }
+    .comparison a { white-space: nowrap; }
+
     /* --- Pied de page --- */
     footer {
       border-top: 1px solid var(--border);
@@ -559,6 +609,111 @@
           </p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ==================== COMPARATIF ==================== -->
+  <section id="comparison">
+    <div class="container">
+      <h2 class="fr">Comment PiOndes se situe</h2>
+      <h2 class="en">Where PiOndes fits</h2>
+      <p class="intro fr">
+        PiOndes ne poursuit pas le même but que les lecteurs « audiophiles » : il vise les
+        sources en direct (DAB+, flux, Bluetooth entrant, multiroom) et le pilotage par app
+        ou agent IA. Tableau factuel, d'après la documentation officielle de chaque projet
+        (déc. 2026)&nbsp;:
+      </p>
+      <p class="intro en">
+        PiOndes does not chase the same goal as "audiophile" players: it targets live
+        sources (DAB+, streaming, incoming Bluetooth, multiroom) and control from an app
+        or an AI agent. Factual comparison, based on each project's official
+        documentation (Dec 2026):
+      </p>
+
+      <div class="table-wrap">
+        <table class="comparison">
+          <thead>
+            <tr>
+              <th></th>
+              <th>PiOndes</th>
+              <th><a href="https://moodeaudio.org" rel="noopener">moOde</a></th>
+              <th><a href="https://volumio.com" rel="noopener">Volumio</a></th>
+              <th><a href="https://github.com/iotsound/iotsound" rel="noopener">IoTSound</a> <span class="fr">(ex-balenaSound)</span><span class="en">(formerly balenaSound)</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="fr">Bibliothèque locale / NAS</span><span class="en">Local library / NAS</span></td>
+              <td>—</td><td class="yes">oui</td><td class="yes">oui</td><td>—</td>
+            </tr>
+            <tr>
+              <td><span class="fr">Radio internet</span><span class="en">Internet radio</span></td>
+              <td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td class="yes">oui</td><td class="yes">oui</td><td class="yes">oui</td>
+            </tr>
+            <tr>
+              <td><span class="fr">Radio DAB+ (RTL-SDR)</span><span class="en">DAB+ radio (RTL-SDR)</span></td>
+              <td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td>—</td><td>—</td><td>—</td>
+            </tr>
+            <tr>
+              <td>Spotify Connect</td>
+              <td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td class="yes">oui</td><td class="yes"><span class="fr">oui (plugin)</span><span class="en">yes (plugin)</span></td><td class="yes">oui</td>
+            </tr>
+            <tr>
+              <td><span class="fr">Enceinte Bluetooth (A2DP)</span><span class="en">Bluetooth speaker (A2DP)</span></td>
+              <td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td>—</td><td class="yes"><span class="fr">oui</span><span class="en">yes</span></td>
+            </tr>
+            <tr>
+              <td>AirPlay / UPnP</td>
+              <td>—</td><td class="yes">oui / oui</td><td class="yes">oui / oui</td><td class="yes">oui / oui</td>
+            </tr>
+            <tr>
+              <td>Multiroom</td>
+              <td>Snapcast</td>
+              <td><span class="fr">intégré</span><span class="en">built-in sync</span></td>
+              <td><span class="fr">Premium (6 pièces)</span><span class="en">Premium (6 rooms)</span></td>
+              <td>Snapcast</td>
+            </tr>
+            <tr>
+              <td><span class="fr">App mobile</span><span class="en">Mobile app</span></td>
+              <td class="yes">PWA + UNDOK</td><td><span class="fr">API REST</span><span class="en">REST API</span></td><td><span class="fr">app dédiée</span><span class="en">dedicated app</span></td><td>—</td>
+            </tr>
+            <tr>
+              <td><span class="fr">Agent IA (MCP)</span><span class="en">AI agent (MCP)</span></td>
+              <td class="yes"><span class="fr">oui</span><span class="en">yes</span></td>
+              <td>—</td><td>—</td><td>—</td>
+            </tr>
+            <tr>
+              <td><span class="fr">Serveur audio</span><span class="en">Audio server</span></td>
+              <td>PipeWire</td><td>ALSA</td><td>ALSA</td><td>PulseAudio</td>
+            </tr>
+            <tr>
+              <td>Hi-res / DSD</td>
+              <td>—</td><td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td>—</td>
+            </tr>
+            <tr>
+              <td><span class="fr">Statut</span><span class="en">Status</span></td>
+              <td class="yes"><span class="fr">actif</span><span class="en">active</span></td>
+              <td class="yes"><span class="fr">actif</span><span class="en">active</span></td>
+              <td class="yes"><span class="fr">actif</span><span class="en">active</span></td>
+              <td><span class="fr">plus maintenu</span><span class="en">unmaintained</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="intro fr" style="margin-top: 28px;">
+        En bref&nbsp;: pour une bibliothèque locale audiophile (FLAC/DSD, UPnP, AirPlay),
+        moOde ou Volumio restent la référence&nbsp;; PiOndes se concentre sur la radio au
+        sens large (DAB+ matériel, flux, Bluetooth entrant), le multiroom libre et le
+        pilotage moderne — le tout dans un unique binaire Rust qu'on pose sur un
+        Raspberry Pi OS standard.
+      </p>
+      <p class="intro en" style="margin-top: 28px;">
+        In short: for an audiophile local library (FLAC/DSD, UPnP, AirPlay), moOde or
+        Volumio remain the reference; PiOndes focuses on radio in the broad sense
+        (hardware DAB+, streaming, incoming Bluetooth), free multiroom and modern
+        control — as a single Rust binary dropped onto a stock Raspberry Pi OS.
+      </p>
     </div>
   </section>
 
