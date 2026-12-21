@@ -298,7 +298,7 @@
       color: #a5f3c4;
     }
 
-    .step code {
+    .step code, .card code {
       font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
       font-size: 0.85em;
       background: #0b1120;
@@ -609,6 +609,30 @@
 
         <div class="card">
           <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <span class="fr">Égaliseur paramétrique</span>
+            <span class="en">Parametric EQ</span>
+          </h3>
+          <p class="fr">
+            Un sink virtuel <code>piondes_dsp</code> bâti sur le module-filter-chain natif de
+            PipeWire (aucun plugin externe)&nbsp;: préampli, bandes cloche/rampes/passe-bas/
+            passe-haut avec courbe de réponse en direct, presets nommés — dont 5 intégrés par
+            type d'écoute —, import AutoEQ/APO et convolution d'impulse (WAV). Désactivé par
+            défaut&nbsp;; l'activation redémarre PipeWire (~3&nbsp;s) puis restaure Soloist et
+            le partage multiroom.
+          </p>
+          <p class="en">
+            A virtual <code>piondes_dsp</code> sink built on PipeWire's native
+            module-filter-chain (no external plugin): preamp, peaking/shelf/pass bands with a
+            live response curve, named presets — including 5 built-in listening presets —,
+            AutoEQ/APO import and impulse-response convolution (WAV). Disabled by default;
+            enabling it restarts PipeWire (~3&nbsp;s) then restores Soloist and multiroom
+            sharing.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4"/><path d="M5 7h14"/><path d="M6 7l-2 13h16L18 7"/><path d="M10 12h4"/></svg>
             <span class="fr">Réglages complets</span>
             <span class="en">Full settings</span>
@@ -703,8 +727,8 @@
               <td>PipeWire</td><td>ALSA</td><td>ALSA</td><td>PulseAudio</td>
             </tr>
             <tr>
-              <td>Hi-res / DSD</td>
-              <td>—</td><td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td>—</td>
+              <td>Hi-res / DSD / DSP</td>
+              <td><span class="fr">EQ paramétrique + IR</span><span class="en">parametric EQ + IR</span></td><td class="yes"><span class="fr">oui (CamillaDSP)</span><span class="en">yes (CamillaDSP)</span></td><td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td>—</td>
             </tr>
             <tr>
               <td><span class="fr">Statut</span><span class="en">Status</span></td>
