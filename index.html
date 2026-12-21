@@ -298,6 +298,22 @@
       color: #a5f3c4;
     }
 
+    .step code {
+      font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: #a5f3c4;
+    }
+
+    .step ul {
+      margin: -4px 0 10px;
+      padding-left: 20px;
+    }
+    .step ul li { font-size: 0.9rem; color: var(--text-soft); padding: 2px 0; }
+
     .note {
       margin-top: 18px;
       padding: 14px 16px;
@@ -785,42 +801,79 @@
       <h2 class="fr">Démarrage rapide</h2>
       <h2 class="en">Quick start</h2>
       <p class="intro fr">
-        Raspberry Pi 4 ou 5, Raspberry Pi OS Trixie 64 bits. Le guide complet (DAC, Soloist,
-        welle-cli, Snapcast, dépannage) est dans le dépôt.
+        Tous les Raspberry Pi, du Pi&nbsp;1 au Pi&nbsp;5, sous Raspberry Pi OS Lite
+        <b>Trixie</b>&nbsp;: 32&nbsp;bits pour les Pi&nbsp;1 et 2, 64&nbsp;bits pour les
+        Pi&nbsp;3, 4 et 5. Le guide complet (DAC, Soloist, welle-cli, Snapcast,
+        dépannage) est dans le dépôt.
       </p>
       <p class="intro en">
-        Raspberry Pi 4 or 5, Raspberry Pi OS Trixie 64-bit. The complete guide (DAC,
-        Soloist, welle-cli, Snapcast, troubleshooting) lives in the repository.
+        Every Raspberry Pi, from Pi&nbsp;1 to Pi&nbsp;5, running Raspberry Pi OS Lite
+        <b>Trixie</b>: 32-bit for Pi&nbsp;1 and 2, 64-bit for Pi&nbsp;3, 4 and 5.
+        The complete guide (DAC, Soloist, welle-cli, Snapcast, troubleshooting) lives
+        in the repository.
       </p>
 
       <div class="steps">
         <div class="step">
           <div class="step-number">1</div>
           <div>
-            <h3 class="fr">Récupérer le projet</h3>
-            <h3 class="en">Get the project</h3>
-            <p class="fr">Sur le Pi, clonez le dépôt&nbsp;:</p>
-            <p class="en">On the Pi, clone the repository:</p>
-            <pre>git clone https://github.com/piondes/piondes-app.git
-cd piondes-app</pre>
+            <h3 class="fr">Flasher l'OS du Pi</h3>
+            <h3 class="en">Flash the Pi OS</h3>
+            <p class="fr">
+              Avec Raspberry Pi Imager, choisissez Raspberry Pi OS <b>Lite</b>
+              (Debian 13 <b>Trixie</b>) selon votre modèle, et configurez au passage
+              le SSH et l'utilisateur&nbsp;:
+            </p>
+            <ul class="fr">
+              <li><b>Pi 1 ou Pi 2</b>&nbsp;: Raspberry Pi OS Lite <b>32&nbsp;bits</b> (Trixie)</li>
+              <li><b>Pi 3, Pi 4 ou Pi 5</b>&nbsp;: Raspberry Pi OS Lite <b>64&nbsp;bits</b> (Trixie)</li>
+            </ul>
+            <p class="en">
+              With Raspberry Pi Imager, pick Raspberry Pi OS <b>Lite</b>
+              (Debian 13 <b>Trixie</b>) for your model, and configure SSH and the
+              user at the same time:
+            </p>
+            <ul class="en">
+              <li><b>Pi 1 or Pi 2</b>: Raspberry Pi OS Lite <b>32-bit</b> (Trixie)</li>
+              <li><b>Pi 3, Pi 4 or Pi 5</b>: Raspberry Pi OS Lite <b>64-bit</b> (Trixie)</li>
+            </ul>
           </div>
         </div>
 
         <div class="step">
           <div class="step-number">2</div>
           <div>
-            <h3 class="fr">Lancer l'installation</h3>
-            <h3 class="en">Run the installer</h3>
+            <h3 class="fr">Installer avec Ansible, depuis votre PC</h3>
+            <h3 class="en">Install with Ansible, from your PC</h3>
             <p class="fr">
-              Le script installe les paquets (PipeWire, BlueZ, snapclient), la règle udev
-              pour le RTL-SDR, compile et pose le service systemd utilisateur&nbsp;:
+              Sur votre ordinateur (Ansible 2.10+ requis, <code>pipx install ansible</code>
+              ou paquet de votre distribution), clonez le dépôt puis lancez le playbook
+              correspondant à votre Pi&nbsp;— <code>-K</code> demande le mot de passe sudo
+              du Pi&nbsp;:
             </p>
             <p class="en">
-              The script installs the packages (PipeWire, BlueZ, snapclient), the RTL-SDR
-              udev rule, builds everything and sets up the user systemd service:
+              On your computer (Ansible 2.10+ required, <code>pipx install ansible</code>
+              or your distro package), clone the repository and run the playbook matching
+              your Pi — <code>-K</code> prompts for the Pi sudo password:
             </p>
-            <pre>install/install.sh
-systemctl --user daemon-reload &amp;&amp; systemctl --user enable --now piondes</pre>
+            <p class="fr"><b>Pi 3, 4, 5 (64 bits)</b> — binaire cross-compilé sur le PC&nbsp;:</p>
+            <p class="en"><b>Pi 3, 4, 5 (64-bit)</b> — binary cross-compiled on the PC:</p>
+            <pre>git clone https://github.com/piondes/piondes-app.git &amp;&amp; cd piondes-app
+ansible-playbook -i &lt;ip-du-pi&gt;, install/ansible/piondes-aarch64.yml \
+  -u &lt;user-ssh&gt; -K \
+  -e piondes_binary=server/target/aarch64-unknown-linux-gnu/release/piondes</pre>
+            <p class="fr"><b>Pi 1, 2 (32 bits)</b> — compilation directe sur le Pi&nbsp;:</p>
+            <p class="en"><b>Pi 1, 2 (32-bit)</b> — compiled on the Pi itself:</p>
+            <pre>git clone https://github.com/piondes/piondes-app.git &amp;&amp; cd piondes-app
+ansible-playbook -i &lt;ip-du-pi&gt;, install/ansible/piondes-armhf.yml -u &lt;user-ssh&gt; -K</pre>
+            <p class="fr">
+              Alternative manuelle&nbsp;: <code>install/install.sh</code> directement sur
+              le Pi (voir le guide d'installation).
+            </p>
+            <p class="en">
+              Manual alternative: run <code>install/install.sh</code> directly on the Pi
+              (see the install guide).
+            </p>
           </div>
         </div>
 
