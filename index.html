@@ -76,6 +76,13 @@
 
     .brand svg { flex-shrink: 0; }
 
+    .nav-link {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      margin-right: 18px;
+    }
+    .nav-link:hover { color: var(--accent-strong); text-decoration: none; }
+
     .lang-switch {
       display: inline-flex;
       border: 1px solid var(--border-strong);
@@ -406,10 +413,14 @@
       </svg>
       PiOndes
     </a>
-    <nav class="lang-switch" aria-label="Language / Langue">
-      <button type="button" data-lang-btn="fr" data-lang="fr">FR</button>
-      <button type="button" data-lang-btn="en" data-lang="en">EN</button>
-    </nav>
+    <div style="display:flex;align-items:center;">
+      <a class="nav-link fr" href="videos.html">Vidéos</a>
+      <a class="nav-link en" href="videos.html">Videos</a>
+      <nav class="lang-switch" aria-label="Language / Langue">
+        <button type="button" data-lang-btn="fr" data-lang="fr">FR</button>
+        <button type="button" data-lang-btn="en" data-lang="en">EN</button>
+      </nav>
+    </div>
   </div>
 </header>
 

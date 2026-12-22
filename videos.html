@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PiOndes — démonstration vidéo de l'interface</title>
+  <meta name="description" content="Démonstration vidéo de l'interface PiOndes : navigation dans les sources (DAB+, radio internet, Spotify, Bluetooth, AirPlay), multiroom, DSP, réveil et réglages — versions desktop et mobile, en français et en anglais.">
+<style>
+    :root {
+      --bg: #020617;
+      --bg-soft: #0f172a;
+      --card: #0d1526;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-soft: #94a3b8;
+      --text-faint: #64748b;
+      --accent: #10b981;
+      --accent-strong: #34d399;
+      --accent-glow: rgba(16, 185, 129, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent-strong); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* --- Bascule de langue --- */
+    .lang-en .fr { display: none; }
+    html:not(.lang-en) .en { display: none; }
+    html.lang-en .fr { display: none; }
+
+    /* --- En-tête --- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+
+    .brand svg { flex-shrink: 0; }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-switch button {
+      padding: 5px 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-switch button.active {
+      background: var(--accent);
+      color: #052e21;
+      font-weight: 600;
+    }
+
+    /* --- Hero --- */
+    .hero {
+      position: relative;
+      padding: 88px 0 72px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(600px 280px at 50% -60px, var(--accent-glow), transparent 70%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.6), transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero > * { position: relative; }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .hero h1 span { color: var(--accent-strong); }
+
+    .hero .tagline {
+      max-width: 640px;
+      margin: 18px auto 0;
+      font-size: 1.1rem;
+      color: var(--text-soft);
+    }
+
+    .hero .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      background: var(--bg-soft);
+    }
+
+    .badge b { color: var(--accent-strong); font-weight: 600; }
+
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+
+    .btn-primary { background: var(--accent); color: #052e21; }
+    .btn-primary:hover { background: var(--accent-strong); }
+
+    .btn-ghost { border: 1px solid var(--border-strong); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+    /* --- Sections --- */
+    section { padding: 64px 0; }
+
+    section h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    section .intro {
+      color: var(--text-soft);
+      max-width: 640px;
+      margin-bottom: 32px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    .card h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .card p { font-size: 0.9rem; color: var(--text-soft); }
+
+    .card svg { color: var(--accent-strong); flex-shrink: 0; }
+
+    /* --- Architecture --- */
+    .arch {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .arch-block {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .arch-block h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 12px;
+    }
+
+    .arch-block ul { list-style: none; }
+
+    .arch-block li {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .arch-block li:last-child { border-bottom: none; }
+
+    .arch-block li b { color: var(--text); font-weight: 600; }
+
+    /* --- Installation --- */
+    .steps { display: grid; gap: 14px; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #052e21;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .step h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .step p { font-size: 0.9rem; color: var(--text-soft); margin-bottom: 10px; }
+
+    pre {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #a5f3c4;
+    }
+
+    .step code, .card code {
+      font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: #a5f3c4;
+    }
+
+    .step ul {
+      margin: -4px 0 10px;
+      padding-left: 20px;
+    }
+    .step ul li { font-size: 0.9rem; color: var(--text-soft); padding: 2px 0; }
+
+    .note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: var(--bg-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+    /* --- Comparatif --- */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+    }
+
+    .comparison {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .comparison th,
+    .comparison td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-soft);
+      vertical-align: top;
+    }
+
+    .comparison thead th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      background: var(--bg-soft);
+    }
+
+    .comparison tbody tr:last-child td { border-bottom: none; }
+
+    /* Colonne PiOndes mise en avant. */
+    .comparison th:first-child,
+    .comparison td:first-child {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .comparison td:nth-child(2),
+    .comparison th:nth-child(2) {
+      background: var(--accent-glow);
+      color: var(--text);
+    }
+
+    .comparison .yes { color: var(--accent-strong); font-weight: 600; }
+    .comparison a { white-space: nowrap; }
+
+    /* --- Pied de page --- */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      margin-top: 32px;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--text-faint);
+    }
+  
+    /* --- Page vidéos --- */
+    .page-title { padding: 56px 0 8px; text-align: center; }
+    .page-title h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; }
+    .page-title p { margin-top: 10px; color: var(--text-soft); }
+
+    .video-section { padding: 40px 0 8px; }
+    .video-section h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .video-section p.desc { color: var(--text-soft); font-size: 0.92rem; margin-bottom: 18px; max-width: 640px; }
+
+    .video-frame {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .video-frame video {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #000;
+    }
+    .video-desktop { max-width: 800px; margin: 0 auto; }
+    .video-mobile { max-width: 340px; margin: 0 auto; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 40px;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+    }
+    .back-link:hover { color: var(--accent-strong); }
+
+    .nav-link {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      margin-right: 18px;
+    }
+    .nav-link:hover { color: var(--accent-strong); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container navbar">
+    <a class="brand" href="./">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 12v.01"/>
+        <path d="M8.5 8.5a5 5 0 0 0 0 7"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        <path d="M5 5a10 10 0 0 0 0 14"/>
+        <path d="M19 5a10 10 0 0 1 0 14"/>
+      </svg>
+      PiOndes
+    </a>
+    <div style="display:flex;align-items:center;">
+      <a class="nav-link fr" href="./">Accueil</a>
+      <a class="nav-link en" href="./">Home</a>
+      <nav class="lang-switch" aria-label="Language / Langue">
+        <button type="button" data-lang-btn="fr" data-lang="fr">FR</button>
+        <button type="button" data-lang-btn="en" data-lang="en">EN</button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-title container">
+    <h1 class="fr">L'interface en vidéo</h1>
+    <h1 class="en">The interface in motion</h1>
+    <p class="fr">
+      Navigation dans les vues de l'interface&nbsp;: accueil, radio internet, DAB+,
+      Spotify Connect, Bluetooth, AirPlay, multiroom, égaliseur DSP, réveil et
+      réglages — chaque plan sous-titré.
+    </p>
+    <p class="en">
+      A walkthrough of the interface: home, internet radio, DAB+, Spotify
+      Connect, Bluetooth, AirPlay, multiroom, DSP equalizer, alarm and
+      settings — every shot subtitled.
+    </p>
+  </section>
+
+  <!-- ==================== DESKTOP ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Vue ordinateur</h2>
+      <h2 class="en">Desktop view</h2>
+      <p class="desc fr">
+        Fenêtre de navigateur en 1280×800. Les sous-titres nomment la vue affichée.
+      </p>
+      <p class="desc en">
+        Browser window at 1280×800. The subtitles name the displayed view.
+      </p>
+
+      <div class="video-frame video-desktop fr">
+        <video controls preload="metadata" poster="assets/screenshots/fr/home.png">
+          <source src="assets/piondes-ihm.webm" type="video/webm">
+          <source src="assets/piondes-ihm.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="video-frame video-desktop en">
+        <video controls preload="metadata" poster="assets/screenshots/en/home.png">
+          <source src="assets/piondes-ihm-en.webm" type="video/webm">
+          <source src="assets/piondes-ihm-en.mp4" type="video/mp4">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MOBILE ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Vue mobile (390 px)</h2>
+      <h2 class="en">Mobile view (390&nbsp;px)</h2>
+      <p class="desc fr">
+        Écran de téléphone&nbsp;: navigation par icônes, sélecteur de langue par
+        drapeaux, interface PWA installable.
+      </p>
+      <p class="desc en">
+        Phone screen: icon-based navigation, flag-only language selector,
+        installable PWA interface.
+      </p>
+
+      <div class="video-frame video-mobile fr">
+        <video controls preload="metadata" poster="assets/screenshots/mobile-fr/home.png">
+          <source src="assets/piondes-ihm-mobile.webm" type="video/webm">
+          <source src="assets/piondes-ihm-mobile.mp4" type="video/mp4">
+        </video>
+      </div>
+      <div class="video-frame video-mobile en">
+        <video controls preload="metadata" poster="assets/screenshots/mobile-en/home.png">
+          <source src="assets/piondes-ihm-mobile-en.webm" type="video/webm">
+          <source src="assets/piondes-ihm-mobile-en.mp4" type="video/mp4">
+        </video>
+      </div>
+
+      <div style="text-align:center;">
+        <a class="back-link fr" href="./">← Retour à la page principale</a>
+        <a class="back-link en" href="./">← Back to the main page</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer style="padding:48px 0 40px;border-top:1px solid var(--border);margin-top:56px;">
+  <div class="container" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--text-faint);font-size:0.9rem;">
+    <span class="fr">PiOndes — plateforme audio libre pour Raspberry Pi</span>
+    <span class="en">PiOndes — open audio platform for the Raspberry Pi</span>
+    <span>
+      <a href="https://github.com/piondes/piondes-app">github.com/piondes/piondes-app</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var KEY = "piondes.locale";
+
+    function apply(lang) {
+      document.documentElement.classList.toggle("lang-en", lang === "en");
+      document.documentElement.lang = lang;
+      var buttons = document.querySelectorAll("[data-lang-btn]");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].classList.toggle("active", buttons[i].getAttribute("data-lang-btn") === lang);
+      }
+      try { localStorage.setItem(KEY, lang); } catch (e) { }
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) { }
+    var initial = saved === "fr" || saved === "en"
+      ? saved
+      : (navigator.language && navigator.language.toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
+    apply(initial);
+
+    var buttons = document.querySelectorAll("[data-lang-btn]");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", function (event) {
+        apply(event.currentTarget.getAttribute("data-lang-btn"));
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>
