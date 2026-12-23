@@ -1042,16 +1042,18 @@
             <h3 class="en">Other ARM boards? Ansible</h3>
             <p class="fr">
               L'image préconstruite cible le matériel Raspberry Pi.
-              Pour une autre carte ARM (Banana Pi, Orange Pi…), flashez
-              Raspberry Pi OS Lite puis lancez le playbook Ansible
-              correspondant — <code>-K</code> demande le mot de passe
-              sudo du Pi&nbsp;:
+              Pour une autre carte ARM (Banana Pi, Orange Pi…), partez
+              d'un <b>Debian 13 Trixie</b> pour votre carte (image
+              officielle du fabricant ou de la distribution) puis
+              lancez le playbook Ansible correspondant —
+              <code>-K</code> demande le mot de passe sudo du Pi&nbsp;:
             </p>
             <p class="en">
               The prebuilt image targets Raspberry Pi hardware. For
-              another ARM board (Banana Pi, Orange Pi…), flash
-              Raspberry Pi OS Lite then run the matching Ansible
-              playbook — <code>-K</code> prompts for the Pi sudo
+              another ARM board (Banana Pi, Orange Pi…), start from
+              <b>Debian 13 Trixie</b> for your board (vendor or
+              distro image) then run the matching Ansible
+              playbook — <code>-K</code> prompts for the board sudo
               password:
             </p>
             <pre>git clone https://github.com/piondes/piondes-app.git &amp;&amp; cd piondes-app
