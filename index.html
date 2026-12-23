@@ -278,6 +278,12 @@
       align-items: start;
     }
 
+    /* Anti-débordement : les items de grid ont un minimum automatique
+       à leur contenu — un `pre` long étirerait la piste 1fr (et la
+       page) au lieu de scroller. min-width: 0 rend la piste à sa
+       largeur et laisse le pre scroller en interne. */
+    .step > div { min-width: 0; }
+
     .step-number {
       width: 40px;
       height: 40px;
