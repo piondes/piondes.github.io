@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PiOndes — guide d'installation Raspberry Pi</title>
+  <meta name="description" content="Guide d'installation PiOndes pas à pas pour Raspberry Pi : flash de l'image avec Raspberry Pi Imager, configuration du DAC I2S, Spotify Connect et multiroom Snapcast — en français et en anglais.">
+<style>
+    :root {
+      --bg: #020617;
+      --bg-soft: #0f172a;
+      --card: #0d1526;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-soft: #94a3b8;
+      --text-faint: #64748b;
+      --accent: #10b981;
+      --accent-strong: #34d399;
+      --accent-glow: rgba(16, 185, 129, 0.15);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent-strong); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* --- Bascule de langue --- */
+    .lang-en .fr { display: none; }
+    html:not(.lang-en) .en { display: none; }
+    html.lang-en .fr { display: none; }
+
+    /* --- En-tête --- */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(2, 6, 23, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+
+    .brand svg { flex-shrink: 0; }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .lang-switch button {
+      padding: 5px 14px;
+      background: transparent;
+      border: none;
+      color: var(--text-soft);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .lang-switch button.active {
+      background: var(--accent);
+      color: #052e21;
+      font-weight: 600;
+    }
+
+    /* --- Hero --- */
+    .hero {
+      position: relative;
+      padding: 88px 0 72px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(600px 280px at 50% -60px, var(--accent-glow), transparent 70%),
+        linear-gradient(180deg, rgba(15, 23, 42, 0.6), transparent 60%);
+      pointer-events: none;
+    }
+
+    .hero > * { position: relative; }
+
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .hero h1 span { color: var(--accent-strong); }
+
+    .hero .tagline {
+      max-width: 640px;
+      margin: 18px auto 0;
+      font-size: 1.1rem;
+      color: var(--text-soft);
+    }
+
+    .hero .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      background: var(--bg-soft);
+    }
+
+    .badge b { color: var(--accent-strong); font-weight: 600; }
+
+    .cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 32px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+
+    .btn-primary { background: var(--accent); color: #052e21; }
+    .btn-primary:hover { background: var(--accent-strong); }
+
+    .btn-ghost { border: 1px solid var(--border-strong); color: var(--text); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent-strong); }
+
+    /* --- Sections --- */
+    section { padding: 64px 0; }
+
+    section h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    section .intro {
+      color: var(--text-soft);
+      max-width: 640px;
+      margin-bottom: 32px;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+    .card h3 {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .card p { font-size: 0.9rem; color: var(--text-soft); }
+
+    .card svg { color: var(--accent-strong); flex-shrink: 0; }
+
+    /* --- Architecture --- */
+    .arch {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .arch-block {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .arch-block h3 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-strong);
+      margin-bottom: 12px;
+    }
+
+    .arch-block ul { list-style: none; }
+
+    .arch-block li {
+      font-size: 0.88rem;
+      color: var(--text-soft);
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .arch-block li:last-child { border-bottom: none; }
+
+    .arch-block li b { color: var(--text); font-weight: 600; }
+
+    /* --- Installation --- */
+    .steps { display: grid; gap: 14px; }
+
+    .step {
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .step-number {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #052e21;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .step h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .step p { font-size: 0.9rem; color: var(--text-soft); margin-bottom: 10px; }
+
+    pre {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      color: #a5f3c4;
+    }
+
+    .step code, .card code {
+      font-family: ui-monospace, "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 0.85em;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      color: #a5f3c4;
+    }
+
+    .step ul {
+      margin: -4px 0 10px;
+      padding-left: 20px;
+    }
+    .step ul li { font-size: 0.9rem; color: var(--text-soft); padding: 2px 0; }
+
+    .note {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: var(--bg-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      font-size: 0.88rem;
+      color: var(--text-soft);
+    }
+
+    /* --- Comparatif --- */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--card);
+    }
+
+    .comparison {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .comparison th,
+    .comparison td {
+      padding: 9px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-soft);
+      vertical-align: top;
+    }
+
+    .comparison thead th {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text);
+      background: var(--bg-soft);
+    }
+
+    .comparison tbody tr:last-child td { border-bottom: none; }
+
+    /* Colonne PiOndes mise en avant. */
+    .comparison th:first-child,
+    .comparison td:first-child {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .comparison td:nth-child(2),
+    .comparison th:nth-child(2) {
+      background: var(--accent-glow);
+      color: var(--text);
+    }
+
+    .comparison .yes { color: var(--accent-strong); font-weight: 600; }
+    .comparison a { white-space: nowrap; }
+
+    /* --- Pied de page --- */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 48px;
+      margin-top: 32px;
+    }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.85rem;
+      color: var(--text-faint);
+    }
+  
+    /* --- Page vidéos --- */
+    .page-title { padding: 56px 0 8px; text-align: center; }
+    .page-title h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: -0.02em; }
+    .page-title p { margin-top: 10px; color: var(--text-soft); }
+
+    .video-section { padding: 40px 0 8px; }
+    .video-section h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .video-section p.desc { color: var(--text-soft); font-size: 0.92rem; margin-bottom: 18px; max-width: 640px; }
+
+    .video-frame {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      padding: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .video-frame video {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      background: #000;
+    }
+    .video-desktop { max-width: 800px; margin: 0 auto; }
+    .video-mobile { max-width: 340px; margin: 0 auto; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 40px;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+    }
+    .back-link:hover { color: var(--accent-strong); }
+
+    .nav-link {
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      margin-right: 18px;
+    }
+    .nav-link:hover { color: var(--accent-strong); text-decoration: none; }
+
+    /* --- Guide d'installation --- */
+    .guide-checklist { list-style: none; margin: 12px 0; max-width: 720px; }
+    .guide-checklist li { position: relative; padding-left: 1.6em; margin: 8px 0; color: var(--text-soft); }
+    .guide-checklist li::before { content: "\2713"; position: absolute; left: 0; color: var(--accent); }
+    .guide-steps { margin: 14px 0 8px; padding-left: 1.4em; max-width: 720px; }
+    .guide-steps li { margin: 10px 0; color: var(--text); }
+    .guide-steps ul { margin: 6px 0; }
+    pre { overflow-x: auto; }
+    .shot { width: 100%; max-width: 860px; border: 1px solid var(--border-strong); border-radius: 10px; display: block; margin: 18px 0 6px; }
+    .shot-caption { color: var(--text-faint); font-size: 0.85rem; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container navbar">
+    <a class="brand" href="./">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M12 12v.01"/>
+        <path d="M8.5 8.5a5 5 0 0 0 0 7"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        <path d="M5 5a10 10 0 0 0 0 14"/>
+        <path d="M19 5a10 10 0 0 1 0 14"/>
+      </svg>
+      PiOndes
+    </a>
+    <div style="display:flex;align-items:center;">
+      <a class="nav-link fr" href="./">Accueil</a>
+      <a class="nav-link en" href="./">Home</a>
+      <a class="nav-link fr" href="videos.html">Vidéos</a>
+      <a class="nav-link en" href="videos.html">Videos</a>
+      <nav class="lang-switch" aria-label="Language / Langue">
+        <button type="button" data-lang-btn="fr" data-lang="fr">FR</button>
+        <button type="button" data-lang-btn="en" data-lang="en">EN</button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="page-title container">
+    <h1 class="fr">Guide d'installation — Raspberry Pi</h1>
+    <h1 class="en">Installation guide — Raspberry Pi</h1>
+    <p class="fr">
+      Le guide pas à pas pour démarrer avec PiOndes&nbsp;: flasher la carte SD,
+      brancher un DAC, activer Spotify Connect et le multiroom — aucun
+      prérequis technique, une carte micro-SD et un Raspberry Pi suffisent.
+    </p>
+    <p class="en">
+      The step-by-step guide to get started with PiOndes: flash the SD card,
+      plug in a DAC, enable Spotify Connect and multiroom — no technical
+      prerequisites, a micro-SD card and a Raspberry Pi are all you need.
+    </p>
+  </section>
+
+  <!-- ==================== MATÉRIEL ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Ce qu'il vous faut</h2>
+      <h2 class="en">What you need</h2>
+      <ul class="guide-checklist fr">
+        <li>Un Raspberry Pi 2, 3, 4 ou 5 avec son alimentation</li>
+        <li>Une carte micro-SD de 16&nbsp;Go minimum</li>
+        <li>Le réseau de la maison (Ethernet ou Wi-Fi)</li>
+        <li>Optionnel&nbsp;: une carte DAC I2S (HiFiBerry, IQaudio…) pour une meilleure qualité sonore</li>
+        <li>Optionnel&nbsp;: un compte Spotify Premium pour Spotify Connect</li>
+        <li>Optionnel&nbsp;: un dongle RTL-SDR pour la radio DAB+</li>
+      </ul>
+      <ul class="guide-checklist en">
+        <li>A Raspberry Pi 2, 3, 4 or 5 with its power supply</li>
+        <li>A micro-SD card, 16&nbsp;GB minimum</li>
+        <li>Your home network (Ethernet or Wi-Fi)</li>
+        <li>Optional: an I2S DAC board (HiFiBerry, IQaudio…) for better sound quality</li>
+        <li>Optional: a Spotify Premium account for Spotify Connect</li>
+        <li>Optional: an RTL-SDR dongle for DAB+ radio</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ==================== ÉTAPE 1 : FLASHER ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Étape 1 — Flasher l'image PiOndes</h2>
+      <h2 class="en">Step 1 — Flash the PiOndes image</h2>
+      <p class="desc fr">
+        L'image contient déjà tout&nbsp;: système, PipeWire, Spotify Connect,
+        AirPlay, la radio internet et le serveur PiOndes. Rien à installer à la main.
+      </p>
+      <p class="desc en">
+        The image already contains everything: the system, PipeWire, Spotify
+        Connect, AirPlay, internet radio and the PiOndes server. Nothing to
+        install by hand.
+      </p>
+      <ol class="guide-steps fr">
+        <li>Installez <a href="https://www.raspberrypi.com/software/">Raspberry Pi Imager</a> sur votre ordinateur.</li>
+        <li>Lancez-le avec la liste d'images PiOndes&nbsp;:</li>
+      </ol>
+      <ol class="guide-steps en">
+        <li>Install <a href="https://www.raspberrypi.com/software/">Raspberry Pi Imager</a> on your computer.</li>
+        <li>Launch it with the PiOndes image list:</li>
+      </ol>
+      <pre>rpi-imager --repo https://github.com/piondes/piondes-app/releases/download/images-latest/os_list.json</pre>
+      <ol class="guide-steps fr" start="3">
+        <li>Choisissez votre modèle de Raspberry Pi, puis l'OS «&nbsp;PiOndes&nbsp;» (64&nbsp;bits pour Pi 3/4/5, 32&nbsp;bits pour Pi 2).</li>
+        <li>Choisissez la carte micro-SD, puis cliquez sur <b>Personnaliser l'OS</b> (roue dentée) et renseignez&nbsp;:
+          <ul>
+            <li><b>Général</b>&nbsp;: le nom d'hôte, l'utilisateur et son mot de passe, la locale et le fuseau horaire&nbsp;;</li>
+            <li><b>Services</b>&nbsp;: SSH activé, avec votre clé publique si vous en avez une&nbsp;;</li>
+            <li><b>Options</b>&nbsp;: le Wi-Fi (SSID, mot de passe, pays) si le Pi n'est pas en Ethernet.</li>
+          </ul>
+        </li>
+        <li>Écrivez l'image, attendez la fin, insérez la carte dans le Pi.</li>
+      </ol>
+      <ol class="guide-steps en" start="3">
+        <li>Pick your Raspberry Pi model, then the “PiOndes” OS (64-bit for Pi 3/4/5, 32-bit for Pi 2).</li>
+        <li>Pick the micro-SD card, then click <b>Customise the OS</b> (gear icon) and fill in:
+          <ul>
+            <li><b>General</b>: hostname, username and password, locale and time zone;</li>
+            <li><b>Services</b>: SSH enabled, with your public key if you have one;</li>
+            <li><b>Options</b>: Wi-Fi (SSID, password, country) if the Pi is not on Ethernet.</li>
+          </ul>
+        </li>
+        <li>Write the image, wait for it to finish, insert the card into the Pi.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ==================== ÉTAPE 2 : PREMIER DÉMARRAGE ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Étape 2 — Premier démarrage</h2>
+      <h2 class="en">Step 2 — First boot</h2>
+      <p class="desc fr">
+        Branchez le Pi. Au premier démarrage, un service dédié relie l'image à
+        l'utilisateur créé au flashage et démarre le serveur&nbsp;: comptez une
+        à deux minutes.
+      </p>
+      <p class="desc en">
+        Power the Pi on. On first boot, a dedicated service binds the image to
+        the user created at flash time and starts the server: allow one to two
+        minutes.
+      </p>
+      <ol class="guide-steps fr">
+        <li>Trouvez l'adresse IP du Pi sur la page de votre box (ouessayez <code>http://piondes-salon.local:8080</code> avec le nom d'hôte choisi).</li>
+        <li>Ouvrez <code>http://&lt;ip-du-pi&gt;:8080</code> depuis n'importe quel appareil de la maison — téléphone, tablette ou ordinateur.</li>
+        <li>En haut à droite, choisissez la langue (FR / EN) — le choix est mémorisé.</li>
+      </ol>
+      <ol class="guide-steps en">
+        <li>Find the Pi's IP address on your router page (or try <code>http://piondes-livingroom.local:8080</code> with the hostname you chose).</li>
+        <li>Open <code>http://&lt;pi-ip&gt;:8080</code> from any device in the house — phone, tablet or computer.</li>
+        <li>Top right, pick the language (FR / EN) — the choice is remembered.</li>
+      </ol>
+      <img class="shot fr" src="assets/screenshots/guide-fr/home.png" alt="Accueil de l'interface PiOndes" loading="lazy">
+      <img class="shot en" src="assets/screenshots/guide-en/home.png" alt="PiOndes interface home" loading="lazy">
+      <p class="shot-caption fr">L'écran d'accueil&nbsp;: cartes des sources, volume global, sélecteur de langue.</p>
+      <p class="shot-caption en">The home screen: source cards, global volume, language selector.</p>
+    </div>
+  </section>
+
+  <!-- ==================== ÉTAPE 3 : DAC ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Étape 3 — Configurer le DAC</h2>
+      <h2 class="en">Step 3 — Set up the DAC</h2>
+      <p class="desc fr">
+        Si vous avez une carte DAC I2S (HiFiBerry, IQaudio, Allo…), éteignez le
+        Pi, branchez-la, rallumez. Le réglage se fait entièrement depuis
+        l'interface, sans éditer de fichier à la main.
+      </p>
+      <p class="desc en">
+        If you have an I2S DAC board (HiFiBerry, IQaudio, Allo…), power the Pi
+        off, plug it in, power back on. The setup is done entirely from the
+        interface — no file to edit by hand.
+      </p>
+      <ol class="guide-steps fr">
+        <li>Ouvrez la page <b>Réglages</b>, section <b>DAC, carte et audio du Pi</b>.</li>
+        <li>Choisissez votre carte dans la liste déroulante (le champ «&nbsp;Custom&nbsp;» accepte un overlay non listé).</li>
+        <li>Cliquez sur <b>Appliquer</b>&nbsp;: PiOndes modifie le <code>config.txt</code> proprement (sauvegarde créée) et propose de redémarrer le Pi.</li>
+        <li>Après le redémarrage, le volume global agit sur le DAC — c'est prêt.</li>
+      </ol>
+      <ol class="guide-steps en">
+        <li>Open the <b>Settings</b> page, <b>Pi DAC, board and audio</b> section.</li>
+        <li>Pick your board from the dropdown (a “custom” field accepts an unlisted overlay).</li>
+        <li>Click <b>Apply</b>: PiOndes edits <code>config.txt</code> cleanly (a backup is kept) and offers to reboot the Pi.</li>
+        <li>After the reboot, the global volume drives the DAC — done.</li>
+      </ol>
+      <img class="shot fr" src="assets/screenshots/guide-fr/dac.png" alt="Section DAC des réglages PiOndes" loading="lazy">
+      <img class="shot en" src="assets/screenshots/guide-en/dac.png" alt="PiOndes settings DAC section" loading="lazy">
+      <p class="shot-caption fr">La section «&nbsp;DAC, carte et audio du Pi&nbsp;» de la page Réglages.</p>
+      <p class="shot-caption en">The “Pi DAC, board and audio” section of the Settings page.</p>
+    </div>
+  </section>
+
+  <!-- ==================== ÉTAPE 4 : SPOTIFY ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Étape 4 — Activer Spotify Connect</h2>
+      <h2 class="en">Step 4 — Enable Spotify Connect</h2>
+      <p class="desc fr">
+        Il faut un compte Spotify Premium et une clé d'API (gratuite) — tout le
+        reste se règle dans l'interface.
+      </p>
+      <p class="desc en">
+        You need a Spotify Premium account and a (free) API key — everything
+        else is set up from the interface.
+      </p>
+      <ol class="guide-steps fr">
+        <li>Sur <a href="https://developer.spotify.com/dashboard">developer.spotify.com/dashboard</a>, créez une application et copiez son <b>Client ID</b> — c'est la clé d'API.</li>
+        <li>Page <b>Spotify</b> de l'interface, section <b>Configuration Soloist</b>&nbsp;: cliquez sur <b>Modifier</b>.</li>
+        <li>Collez la <b>clé d'API Soloist</b>, choisissez le <b>nom d'appareil Spotify Connect</b> (c'est le nom qui apparaît dans l'app Spotify), puis <b>Enregistrer</b>.</li>
+        <li>Ouvrez Spotify sur votre téléphone, lancez un morceau, appuyez sur l'icône d'appareils et choisissez le vôtre — le Pi joue.</li>
+      </ol>
+      <ol class="guide-steps en">
+        <li>On <a href="https://developer.spotify.com/dashboard">developer.spotify.com/dashboard</a>, create an app and copy its <b>Client ID</b> — that is the API key.</li>
+        <li><b>Spotify</b> page of the interface, <b>Soloist configuration</b> section: click <b>Modify</b>.</li>
+        <li>Paste the <b>Soloist API key</b>, pick the <b>Spotify Connect device name</b> (the name shown in the Spotify app), then <b>Save</b>.</li>
+        <li>Open Spotify on your phone, play a track, tap the devices icon and pick yours — the Pi plays.</li>
+      </ol>
+      <img class="shot fr" src="assets/screenshots/guide-fr/spotify-config.png" alt="Configuration Soloist dans l'interface PiOndes" loading="lazy">
+      <img class="shot en" src="assets/screenshots/guide-en/spotify-config.png" alt="Soloist configuration in the PiOndes interface" loading="lazy">
+      <p class="shot-caption fr">La configuration Soloist&nbsp;: clé d'API, nom d'appareil, chemins et options.</p>
+      <p class="shot-caption en">The Soloist configuration: API key, device name, paths and options.</p>
+    </div>
+  </section>
+
+  <!-- ==================== ÉTAPE 5 : MULTIROOM ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Étape 5 — Activer le multiroom</h2>
+      <h2 class="en">Step 5 — Enable multiroom</h2>
+      <p class="desc fr">
+        Plusieurs Pi dans la maison&nbsp;? Le premier sert de serveur, les
+        autres s'y raccordent — et tout est piloté depuis l'interface.
+      </p>
+      <p class="desc en">
+        Several Pis in the house? The first one acts as the server, the others
+        join it — all driven from the interface.
+      </p>
+      <ol class="guide-steps fr">
+        <li>Sur le Pi <b>serveur</b>, page <b>Multiroom</b>&nbsp;: section <b>Serveur Snapcast local</b>, cliquez <b>Démarrer</b> — le Pi écoute pour les autres pièces.</li>
+        <li>Sur chaque autre Pi, renseignez l'adresse du serveur dans <b>Réglages du snapserver</b> (l'adresse IP du Pi serveur), puis <b>Enregistrer et rejoindre</b>.</li>
+        <li>Pour diffuser les sources du Pi serveur partout (radio, Spotify…), activez <b>Partage</b> sur ce même Pi.</li>
+        <li>En Wi-Fi, si le son sature, augmentez la <b>latence</b>; le <b>démarrage automatique</b> (serveur configuré ou découverte mDNS) évite de rouvrir la page à chaque redémarrage.</li>
+      </ol>
+      <ol class="guide-steps en">
+        <li>On the <b>server</b> Pi, <b>Multiroom</b> page: <b>Local Snapcast server</b> section, click <b>Start</b> — the Pi listens for the other rooms.</li>
+        <li>On every other Pi, enter the server address in <b>snapserver settings</b> (the server Pi's IP address), then <b>Save and join</b>.</li>
+        <li>To broadcast the server Pi's sources everywhere (radio, Spotify…), turn on <b>Sharing</b> on that Pi.</li>
+        <li>On Wi-Fi, raise the <b>latency</b> if the sound distorts; <b>automatic start</b> (configured server or mDNS discovery) avoids reopening the page after each reboot.</li>
+      </ol>
+      <img class="shot fr" src="assets/screenshots/guide-fr/multiroom.png" alt="Page multiroom de l'interface PiOndes" loading="lazy">
+      <img class="shot en" src="assets/screenshots/guide-en/multiroom.png" alt="PiOndes interface multiroom page" loading="lazy">
+      <p class="shot-caption fr">La page Multiroom&nbsp;: connexion au serveur, réglages, serveur local et partage.</p>
+      <p class="shot-caption en">The Multiroom page: server connection, settings, local server and sharing.</p>
+    </div>
+  </section>
+
+  <!-- ==================== ÉTAPE 6 : DAB+ ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Étape 6 (option) — Radio DAB+</h2>
+      <h2 class="en">Step 6 (optional) — DAB+ radio</h2>
+      <p class="desc fr">
+        Avec un dongle RTL-SDR (RTL2832U), le Pi reçoit la radio numérique
+        terrestre — antenne branchée sur le dongle.
+      </p>
+      <p class="desc en">
+        With an RTL-SDR dongle (RTL2832U), the Pi receives terrestrial digital
+        radio — antenna plugged into the dongle.
+      </p>
+      <ol class="guide-steps fr">
+        <li>Éteignez le Pi, branchez le dongle (et son antenne), rallumez.</li>
+        <li>Page <b>DAB+</b>&nbsp;: lancez le <b>scan de la bande III</b>, les stations trouvées apparaissent au fur et à mesure.</li>
+        <li>Ajoutez vos stations aux <b>favoris</b> — elles sont conservées après redémarrage, comme les réveils.</li>
+      </ol>
+      <ol class="guide-steps en">
+        <li>Power the Pi off, plug the dongle (and its antenna) in, power back on.</li>
+        <li><b>DAB+</b> page: run the <b>band III scan</b>, found stations appear as the scan progresses.</li>
+        <li>Add your stations to <b>favourites</b> — they survive reboots, just like alarms.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ==================== ALLER PLUS LOIN ==================== -->
+  <section class="video-section">
+    <div class="container">
+      <h2 class="fr">Pour aller plus loin</h2>
+      <h2 class="en">Going further</h2>
+      <ul class="guide-checklist fr">
+        <li><a href="https://github.com/piondes/piondes-app/blob/main/INSTALL_FR.md">Guide d'installation complet</a> — mise à jour, autre carte ARM, dépannage, avancé.</li>
+        <li><a href="videos.html">L'interface en vidéo</a> — chaque vue sous-titrée, en français et en anglais.</li>
+        <li><a href="https://github.com/piondes/piondes-app/blob/main/MCP_INTEGRATION.md">Pilotage par agent IA et app UNDOK</a> — «&nbsp;augmente le volume dans la cuisine&nbsp;».</li>
+      </ul>
+      <ul class="guide-checklist en">
+        <li><a href="https://github.com/piondes/piondes-app/blob/main/INSTALL.md">Complete installation guide</a> — updating, other ARM boards, troubleshooting, advanced.</li>
+        <li><a href="videos.html">The interface in motion</a> — every view subtitled, in French and English.</li>
+        <li><a href="https://github.com/piondes/piondes-app/blob/main/MCP_INTEGRATION.md">AI agent and UNDOK app control</a> — “turn up the volume in the kitchen”.</li>
+      </ul>
+      <div style="text-align:center;">
+        <a class="back-link fr" href="./">← Retour à la page principale</a>
+        <a class="back-link en" href="./">← Back to the main page</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+
+<footer style="padding:48px 0 40px;border-top:1px solid var(--border);margin-top:56px;">
+  <div class="container" style="display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--text-faint);font-size:0.9rem;">
+    <span class="fr">PiOndes — plateforme radio et streaming libre pour Raspberry Pi</span>
+    <span class="en">PiOndes — open radio and streaming platform for the Raspberry Pi</span>
+    <span>
+      <a href="https://github.com/piondes/piondes-app">github.com/piondes/piondes-app</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var KEY = "piondes.locale";
+
+    function apply(lang) {
+      document.documentElement.classList.toggle("lang-en", lang === "en");
+      document.documentElement.lang = lang;
+      var buttons = document.querySelectorAll("[data-lang-btn]");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].classList.toggle("active", buttons[i].getAttribute("data-lang-btn") === lang);
+      }
+      try { localStorage.setItem(KEY, lang); } catch (e) { }
+    }
+
+    var saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) { }
+    var initial = saved === "fr" || saved === "en"
+      ? saved
+      : (navigator.language && navigator.language.toLowerCase().indexOf("fr") === 0 ? "fr" : "en");
+    apply(initial);
+
+    var buttons = document.querySelectorAll("[data-lang-btn]");
+    for (var i = 0; i < buttons.length; i++) {
+      buttons[i].addEventListener("click", function (event) {
+        apply(event.currentTarget.getAttribute("data-lang-btn"));
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>
