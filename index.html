@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PiOndes — radio et streaming multiroom sur Raspberry Pi</title>
-  <meta name="description" content="PiOndes transforme chaque Raspberry Pi en plateforme radio et streaming : radio DAB+ et internet, Spotify Connect, enceinte Bluetooth, multiroom — pilotable depuis le navigateur, l'app UNDOK ou un agent IA.">
+  <meta name="description" content="PiOndes transforme chaque Raspberry Pi en plateforme radio et streaming : radio DAB+, FM et internet, Spotify Connect, enceinte Bluetooth, multiroom — pilotable depuis le navigateur, l'app UNDOK ou un agent IA.">
   <style>
     :root {
       --bg: #020617;
@@ -483,11 +483,11 @@
       <h1 class="en">Your <span>open</span> multiroom radio and streaming</h1>
 
       <p class="tagline fr">
-        Radio DAB+, Spotify, AirPlay, Bluetooth et radio Internet, réunis dans un
+        Radio DAB+, FM, Spotify, AirPlay, Bluetooth et radio Internet, réunis dans un
         Raspberry&nbsp;Pi.
       </p>
       <p class="tagline en">
-        DAB+ radio, Spotify, AirPlay, Bluetooth and internet radio, brought
+        DAB+ radio, FM, Spotify, AirPlay, Bluetooth and internet radio, brought
         together in a Raspberry&nbsp;Pi.
       </p>
 
@@ -579,6 +579,26 @@
             Reception through an RTL-SDR dongle and welle-cli. Full band III scan,
             remembered stations, persistent favorites, live metadata (DLS, SNR).
             The technical channel never shows: switching stations is seamless.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12v9"/><path d="m8 17 4-5 4 5"/><path d="M8.5 8.5a5 5 0 0 1 7 0"/><path d="M5 5a10 10 0 0 1 14 0"/></svg>
+            <span class="fr">Radio FM</span>
+            <span class="en">FM radio</span>
+          </h3>
+          <p class="fr">
+            87,5–108&nbsp;MHz avec le même dongle RTL-SDR&nbsp;: accordage au pas de 100&nbsp;kHz,
+            seek, scan de bande, presets. Stéréo décodée par le serveur (Rust pur) et RDS
+            (nom de station, RadioText) via redesa — le dongle est partagé avec le DAB+,
+            l'un après l'autre.
+          </p>
+          <p class="en">
+            87.5–108&nbsp;MHz on the same RTL-SDR dongle: 100&nbsp;kHz tuning, seek,
+            band scan, presets. Stereo decoded by the server itself (pure Rust) and RDS
+            (station name, RadioText) through redsea — the dongle is shared with DAB+,
+            one at a time.
           </p>
         </div>
 
@@ -846,6 +866,10 @@
             </tr>
             <tr>
               <td><span class="fr">Radio DAB+ (RTL-SDR)</span><span class="en">DAB+ radio (RTL-SDR)</span></td>
+              <td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td>—</td><td>—</td><td>—</td>
+            </tr>
+            <tr>
+              <td><span class="fr">Radio FM (RTL-SDR, RDS)</span><span class="en">FM radio (RTL-SDR, RDS)</span></td>
               <td class="yes"><span class="fr">oui</span><span class="en">yes</span></td><td>—</td><td>—</td><td>—</td>
             </tr>
             <tr>
