@@ -670,13 +670,18 @@
             Le Pi apparaît comme un récepteur Chromecast&nbsp;: castez YouTube ou les apps
             avec un bouton Cast, via vibecast installé depuis l'interface. Nécessite un
             certificat de device fourni par l'utilisateur (identité Google révocable —
-            expérimental, jamais embarqué dans l'image).
+            expérimental, jamais embarqué dans l'image). Senders supportés&nbsp;:
+            Chrome desktop et téléphones dé-Googlés/GMS patchés — les téléphones Android
+            «&nbsp;stock&nbsp;» refusent l'authentification Cast et ne listent pas le Pi&nbsp;:
+            pour eux, streamez en Bluetooth A2DP.
           </p>
           <p class="en">
             The Pi shows up as a Chromecast receiver: cast YouTube or any app with a
             Cast button, through vibecast installed from the interface. Requires a
             user-provided device certificate (revocable Google identity — experimental,
-            never shipped with the image).
+            never shipped with the image). Supported senders: desktop Chrome and
+            de-Googled/patched-GMS phones — stock Android phones reject the Cast
+            device-auth challenge and won't list the Pi: use Bluetooth A2DP from them.
           </p>
         </div>
         <div class="card">
