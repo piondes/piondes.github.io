@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="assets/favicon-32.png">
   <title>PiOndes — radio et streaming multiroom sur Raspberry Pi</title>
-  <meta name="description" content="PiOndes transforme chaque Raspberry Pi en plateforme radio et streaming : radio DAB+, FM et internet, Spotify Connect, enceinte Bluetooth, multiroom — pilotable depuis le navigateur, l'app UNDOK ou un agent IA.">
+  <meta name="description" content="PiOndes transforme chaque Raspberry Pi en plateforme radio et streaming : radio DAB+, FM et internet, Spotify Connect, AirPlay, rendu UPnP/DLNA, enceinte Bluetooth, multiroom — pilotable depuis le navigateur, l'app UNDOK ou un agent IA.">
   <style>
     :root {
       --bg: #020617;
@@ -478,12 +478,12 @@
       <h1 class="en">Your <span>open</span> multiroom radio and streaming</h1>
 
       <p class="tagline fr">
-        Radio DAB+, FM, Spotify, AirPlay, Bluetooth et radio Internet, réunis dans un
-        Raspberry&nbsp;Pi.
+        Radio DAB+, FM, Spotify, AirPlay, UPnP/DLNA, Bluetooth et radio Internet,
+        réunis dans un Raspberry&nbsp;Pi.
       </p>
       <p class="tagline en">
-        DAB+ radio, FM, Spotify, AirPlay, Bluetooth and internet radio, brought
-        together in a Raspberry&nbsp;Pi.
+        DAB+ radio, FM, Spotify, AirPlay, UPnP/DLNA, Bluetooth and internet radio,
+        brought together in a Raspberry&nbsp;Pi.
       </p>
 
       <div class="benefits">
@@ -682,6 +682,28 @@
             closed, use Bluetooth A2DP from them.
           </p>
         </div>
+        <div class="card">
+          <h3>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 17h10"/></svg>
+            <span class="fr">UPnP / DLNA</span>
+            <span class="en">UPnP / DLNA</span>
+          </h3>
+          <p class="fr">
+            Le Pi apparaît comme un rendu audio UPnP/DLNA&nbsp;: envoyez une URL depuis
+            BubbleUPnP (Android), «&nbsp;Caster sur un appareil&nbsp;» (Windows) ou
+            gupnp-av-cp (Linux). Rien à installer — le protocole est intégré au
+            serveur&nbsp;: découverte SSDP, contrôle SOAP, événements GENA, pause, seek et
+            volume&nbsp;; le titre du flux radio s'affiche dans l'interface.
+          </p>
+          <p class="en">
+            The Pi shows up as a UPnP/DLNA media renderer: send a URL from BubbleUPnP
+            (Android), Windows "Cast to device" or gupnp-av-cp (Linux). Nothing to
+            install — the protocol is built into the server: SSDP discovery, SOAP
+            control, GENA events, pause, seek and volume; the radio stream title
+            shows up in the interface.
+          </p>
+        </div>
+
         <div class="card">
           <h3>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49"/><path d="M7.76 16.24a6 6 0 0 1 0-8.49"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
@@ -905,7 +927,7 @@
             </tr>
             <tr>
               <td>AirPlay / UPnP</td>
-              <td class="yes"><span class="fr">oui (shairport-sync)</span><span class="en">yes (shairport-sync)</span> / —</td><td class="yes">oui / oui</td><td class="yes">oui / oui</td><td class="yes">oui / oui</td>
+              <td class="yes"><span class="fr">oui (shairport-sync) / oui (intégré)</span><span class="en">yes (shairport-sync) / yes (built-in)</span></td><td class="yes">oui / oui</td><td class="yes">oui / oui</td><td class="yes">oui / oui</td>
             </tr>
             <tr>
               <td>Multiroom</td>
